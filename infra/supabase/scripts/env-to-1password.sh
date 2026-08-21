@@ -67,12 +67,16 @@ if [[ -n "$DRY_RUN" ]]; then
   exit 0
 fi
 
+# stdin est fermée explicitement : `op item create` interprète toute entrée
+# standard branchée sur un tube comme un gabarit JSON. Sans cette
+# redirection, il hérite du tube du .env et échoue sur
+# "invalid JSON in piped input".
 op item create \
   --category=server \
   --title="$TITLE" \
   --vault="$VAULT" \
   --account="$ACCOUNT" \
-  "${fields[@]}" >/dev/null
+  "${fields[@]}" >/dev/null </dev/null
 
 echo "Élément « $TITLE » créé dans « $VAULT »." >&2
 echo "Vérifier :  op item get $TITLE --vault \"$VAULT\" --account $ACCOUNT" >&2
