@@ -179,3 +179,62 @@ Retour arrière : remettre les tags précédents dans `docker-compose.yml`,
   pour `gen_random_uuid()`, natif depuis Postgres 15. Vérifié en rejouant les
   6 migrations sur une image `postgres:15-alpine` nue.
 - Postgres 15 est en fin de support en **novembre 2027**.
+
+---
+
+## 5. Secrets — 1Password
+
+Aucun secret ne doit exister en clair sur un disque, ni dans un dépôt, ni
+dans un gestionnaire de variables d'environnement d'hébergeur. Les fichiers
+`.env.op` sont versionnés et ne contiennent que des références `op://`.
+
+### Installation, une seule fois par machine
+
+```bash
+brew install 1password-cli
+# Puis dans l'app 1Password : Réglages -> Développeur
+#   -> « Intégrer à l'interface de ligne de commande 1Password »
+op whoami          # doit répondre sans demander de mot de passe
+```
+
+### Structure attendue
+
+Coffre **Qodo Infra**, un élément par environnement :
+
+| Élément | Contient |
+|---|---|
+| `NewagriQodo — Supabase prod` | `POSTGRES_PASSWORD`, `JWT_SECRET`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_KEY`, `SMTP_*` |
+| `NewagriQodo — Supabase recette` | les mêmes, valeurs distinctes |
+
+`SUPABASE_ANON_KEY` n'apparaît qu'**une fois**, et `app/.env.op` pointe sur
+la même référence que `infra/supabase/.env.op`. C'est la divergence entre ces
+deux valeurs qui a coupé la production en août 2026 : une source unique rend
+la panne impossible.
+
+### Usage
+
+```bash
+# Local — rien n'est écrit sur le disque
+op run --env-file=app/.env.op -- npm run dev
+op run --env-file=infra/supabase/.env.op -- docker compose up -d
+
+# VPS — rendre un .env réel au moment du déploiement
+op inject -i infra/supabase/.env.op -o infra/supabase/.env
+chmod 600 infra/supabase/.env
+```
+
+### CI et VPS
+
+Un **compte de service** 1Password par usage, avec accès en lecture seule au
+seul coffre nécessaire — jamais le compte personnel :
+
+- GitHub Actions : secret `OP_SERVICE_ACCOUNT_TOKEN`, puis
+  `1password/load-secrets-action`
+- VPS : `OP_SERVICE_ACCOUNT_TOKEN` dans `/etc/default/newagri-op` en 600,
+  lu par le script de déploiement avant `op inject`
+
+### Renouveler un secret
+
+Le changer dans 1Password, rejouer `op inject` (ou redémarrer via `op run`),
+puis `./scripts/check-prod.sh`. Rien à chercher dans un historique, rien à
+propager à la main.
