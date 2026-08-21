@@ -11,13 +11,13 @@
 #
 # Usage — depuis un .env distant, sans le poser sur ta machine :
 #   ssh ubuntu@83.228.247.77 'cat /opt/newagri/infra/supabase/.env' \
-#     | ./env-to-1password.sh "Qodo Infra" newagriqodo-prod
+#     | ./env-to-1password.sh "Infra Qodo" newagriqodo-prod
 #
 # Usage — depuis un .env local :
-#   ./env-to-1password.sh "Qodo Infra" qodo-clock-prod < ../../.env
+#   ./env-to-1password.sh "Infra Qodo" qodo-clock-prod < ../../.env
 #
 # Prévisualiser sans rien créer (valeurs tronquées) :
-#   ... | DRY_RUN=1 ./env-to-1password.sh "Qodo Infra" newagriqodo-prod
+#   ... | DRY_RUN=1 ./env-to-1password.sh "Infra Qodo" newagriqodo-prod
 #
 # Après création : supprimer le .env du serveur et le régénérer à la demande
 # avec `op inject`. Un secret qui dort sur un disque est un secret de trop.

@@ -199,7 +199,7 @@ op whoami          # doit répondre sans demander de mot de passe
 
 ### Structure attendue
 
-Coffre **Qodo Infra**, un élément par environnement :
+Coffre **Infra Qodo**, un élément par environnement :
 
 | Élément | Contient |
 |---|---|
