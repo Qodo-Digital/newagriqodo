@@ -11,14 +11,19 @@
 # la production de l'extérieur, avec la clé réellement présente dans le
 # bundle livré. C'est ce que fait infra/supabase/scripts/check-prod.sh.
 #
-# Quotidien + à la demande. Échec = l'application est coupée de sa base.
+# Le déclenchement quotidien est DÉSACTIVÉ tant que la production n'est pas
+# réparée (cf. infra/supabase/RUNBOOK.md §1) : une alarme qui sonne tous les
+# jours sans qu'on puisse y répondre finit par être ignorée, et c'est
+# exactement comme ça qu'on rate la vraie panne. Réactiver le cron ci-dessous
+# le jour où check-prod.sh sort vert.
 # ============================================================================
 
 name: Check prod
 
 on:
-  schedule:
-    - cron: '0 6 * * *'
+  # À réactiver une fois la production réparée :
+  # schedule:
+  #   - cron: '0 6 * * *'
   workflow_dispatch:
     inputs:
       app_url:
