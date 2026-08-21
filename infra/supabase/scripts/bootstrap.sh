@@ -38,7 +38,7 @@ REPO_URL="${REPO_URL:-https://github.com/CHANGE-ME/NewagriQodo.git}"
 REPO_DIR="${REPO_DIR:-/opt/newagri}"
 COMPOSE_DIR="$REPO_DIR/infra/supabase"
 DOMAIN="${DOMAIN:-supabase.newagri.qodo.ch}"
-APP_DOMAIN="${APP_DOMAIN:-newagri.qodo.ch}"
+APP_DOMAIN="${APP_DOMAIN:-agri.qodo.ch}"
 ADMIN_EMAIL="${ADMIN_EMAIL:-admin@qodo.ch}"
 
 # ============================================================================

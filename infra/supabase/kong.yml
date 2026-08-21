@@ -36,7 +36,7 @@ services:
       - name: cors
         config:
           origins:
-            - https://newagri.qodo.ch
+            - https://$APP_DOMAIN
             - http://localhost:5173
           credentials: true
   - name: auth-v1-open-callback
@@ -50,7 +50,7 @@ services:
       - name: cors
         config:
           origins:
-            - https://newagri.qodo.ch
+            - https://$APP_DOMAIN
             - http://localhost:5173
           credentials: true
   - name: auth-v1-open-authorize
@@ -64,7 +64,7 @@ services:
       - name: cors
         config:
           origins:
-            - https://newagri.qodo.ch
+            - https://$APP_DOMAIN
             - http://localhost:5173
           credentials: true
   - name: auth-v1
@@ -79,7 +79,7 @@ services:
       - name: cors
         config:
           origins:
-            - https://newagri.qodo.ch
+            - https://$APP_DOMAIN
             - http://localhost:5173
           credentials: true
       - name: key-auth
@@ -105,7 +105,7 @@ services:
       - name: cors
         config:
           origins:
-            - https://newagri.qodo.ch
+            - https://$APP_DOMAIN
             - http://localhost:5173
           credentials: true
       - name: key-auth
@@ -131,7 +131,7 @@ services:
       - name: cors
         config:
           origins:
-            - https://newagri.qodo.ch
+            - https://$APP_DOMAIN
             - http://localhost:5173
           credentials: true
       - name: key-auth
@@ -157,7 +157,7 @@ services:
       - name: cors
         config:
           origins:
-            - https://newagri.qodo.ch
+            - https://$APP_DOMAIN
             - http://localhost:5173
           credentials: true
 
