@@ -10,6 +10,16 @@
 #
 # Important : le port 80 doit être ouvert sur le firewall Infomaniak
 # pour le challenge HTTP-01 (renouvellement auto du certificat).
+#
+# Variables d'environnement requises (systemd : Environment= ou EnvironmentFile=) :
+#   SUPABASE_DOMAIN — nom d'hôte de cette passerelle (ex. supabase.newagri.qodo.ch)
+#   APP_DOMAIN      — domaine de l'application autorisé en CORS (ex. agri.qodo.ch)
+#
+# APP_DOMAIN doit correspondre au domaine réellement servi par Vercel. S'il
+# est faux, le navigateur rejette toutes les réponses : l'application est
+# coupée de sa base alors que tous les conteneurs sont verts et que les logs
+# ne montrent aucune erreur. C'est arrivé lors du renommage newagri → agri.
+# Le script scripts/check-prod.sh détecte cette panne.
 # ============================================================================
 
 {
@@ -17,7 +27,7 @@
   # log d'accès vers journald
 }
 
-supabase.newagri.qodo.ch {
+{$SUPABASE_DOMAIN} {
   encode zstd gzip
 
   # CORS — uniquement depuis l'app NewagriQodo
@@ -25,7 +35,7 @@ supabase.newagri.qodo.ch {
     method OPTIONS
   }
   handle @cors_preflight {
-    header Access-Control-Allow-Origin "https://newagri.qodo.ch"
+    header Access-Control-Allow-Origin "https://{$APP_DOMAIN}"
     header Access-Control-Allow-Methods "GET, POST, PUT, PATCH, DELETE, OPTIONS"
     header Access-Control-Allow-Headers "apikey, authorization, content-type, x-client-info, range, prefer"
     header Access-Control-Allow-Credentials "true"
@@ -34,7 +44,7 @@ supabase.newagri.qodo.ch {
   }
 
   header {
-    Access-Control-Allow-Origin "https://newagri.qodo.ch"
+    Access-Control-Allow-Origin "https://{$APP_DOMAIN}"
     Access-Control-Allow-Credentials "true"
     Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"
     X-Content-Type-Options "nosniff"

@@ -1,0 +1,39 @@
+# ============================================================================
+# Surveillance — la production peut-elle réellement lire ses données ?
+# ============================================================================
+# Ce contrôle existe parce qu'une panne a tenu sans être vue : le 21 août
+# 2026, agri.qodo.ch était en ligne, les conteneurs verts, /health à 200 —
+# et l'application ne pouvait lire aucune donnée. La clé anon livrée au
+# navigateur n'était plus celle déclarée dans Kong, et les origines CORS
+# pointaient encore sur l'ancien domaine.
+#
+# Aucune surveillance côté serveur ne pouvait le voir : il faut interroger
+# la production de l'extérieur, avec la clé réellement présente dans le
+# bundle livré. C'est ce que fait infra/supabase/scripts/check-prod.sh.
+#
+# Quotidien + à la demande. Échec = l'application est coupée de sa base.
+# ============================================================================
+
+name: Check prod
+
+on:
+  schedule:
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+    inputs:
+      app_url:
+        description: "URL à vérifier (défaut : production)"
+        required: false
+        default: https://agri.qodo.ch
+
+jobs:
+  check:
+    name: Connectivité applicative
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Vérifier la production
+        run: infra/supabase/scripts/check-prod.sh
+        env:
+          APP_URL: ${{ github.event.inputs.app_url || 'https://agri.qodo.ch' }}
